@@ -14,12 +14,10 @@ import org.json.JSONObject
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
-// Яким способом виконано переклад
 enum class TranslationEngine { ONLINE, OFFLINE }
 
 data class TranslationOutcome(val text: TranslatedText, val engine: TranslationEngine)
 
-// Переклад статті: спочатку онлайн через Gemini (точніше), якщо не вийшло — офлайн на телефоні
 class TranslationService(apiKey: String = BuildConfig.GEMINI_API_KEY) {
 
     private val online = GeminiTranslator(apiKey)
@@ -41,7 +39,7 @@ class TranslationService(apiKey: String = BuildConfig.GEMINI_API_KEY) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                // онлайн-переклад не вдався (немає інтернету, ліміт, помилка) — пробуємо офлайн
+
             }
         }
         val result = offline.translate(title, description, fullText, source.code, target.code)
@@ -49,10 +47,8 @@ class TranslationService(apiKey: String = BuildConfig.GEMINI_API_KEY) {
     }
 }
 
-// Помилка HTTP від сервера Gemini
 private class HttpFailure(val code: Int) : IOException("HTTP $code")
 
-// Переклад через Gemini API (безкоштовний ключ із Google AI Studio)
 class GeminiTranslator(private val apiKey: String) {
 
     val isConfigured: Boolean
@@ -64,7 +60,6 @@ class GeminiTranslator(private val apiKey: String) {
         .callTimeout(120, TimeUnit.SECONDS)
         .build()
 
-    // Блокуючий метод: викликати лише у фоновому потоці (Dispatchers.IO)
     fun translate(
         title: String,
         description: String,
@@ -72,7 +67,6 @@ class GeminiTranslator(private val apiKey: String) {
         source: TranslationLanguage,
         target: TranslationLanguage
     ): TranslatedText {
-        // сегменти для перекладу: 0 — заголовок, 1 — опис, далі абзаци повного тексту
         val segments = ArrayList<String>()
         segments.add(title)
         segments.add(description)
@@ -97,7 +91,6 @@ class GeminiTranslator(private val apiKey: String) {
         )
     }
 
-    // ділимо сегменти на порції, щоб кожен запит був не надто великим
     private fun makeBatches(indices: List<Int>, segments: List<String>): List<List<Int>> {
         val batches = ArrayList<List<Int>>()
         var current = ArrayList<Int>()
@@ -181,7 +174,6 @@ class GeminiTranslator(private val apiKey: String) {
         }
     }
 
-    // збираємо текст відповіді (службові «думки» моделі пропускаємо)
     private fun extractText(responseJson: String): String {
         val candidate = JSONObject(responseJson).getJSONArray("candidates").getJSONObject(0)
         val parts = candidate.getJSONObject("content").getJSONArray("parts")
@@ -193,7 +185,6 @@ class GeminiTranslator(private val apiKey: String) {
         return result.toString()
     }
 
-    // розбираємо відповідь за маркерами [[номер]]
     private fun parseSegments(answer: String, expected: List<Int>): Map<Int, String> {
         val result = HashMap<Int, String>()
         for (match in MARKER.findAll(answer)) {
@@ -206,8 +197,7 @@ class GeminiTranslator(private val apiKey: String) {
     }
 
     private companion object {
-        // моделі пробуємо по черзі; якщо назви застаріли, онлайн-переклад не спрацює
-        // і застосунок використає офлайн-переклад. Актуальні назви дивись у Google AI Studio
+
         val MODELS = listOf("gemini-3.6-flash", "gemini-3.5-flash-lite")
         const val MAX_BATCH_CHARS = 4000
         val MARKER = Regex("\\[\\[(\\d+)\\]\\]\\s*([\\s\\S]*?)(?=\\[\\[\\d+\\]\\]|\\z)")

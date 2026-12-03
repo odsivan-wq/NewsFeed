@@ -3,7 +3,6 @@ package com.example.newsfeed.data
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
-// Таблиця збережених статей. Посилання на статтю унікальне, тому воно є ключем
 @Entity(tableName = "saved_articles")
 data class SavedArticleEntity(
     @PrimaryKey val url: String,
@@ -13,12 +12,10 @@ data class SavedArticleEntity(
     val sourceName: String,
     val publishedAt: String,
     val savedAt: Long,
-    // офлайн-копія: повний текст статті і шлях до картинки у пам'яті телефона
     val fullText: String? = null,
     val localImagePath: String? = null
 )
 
-// Перетворення статті на запис для бази
 fun Article.toEntity() = SavedArticleEntity(
     url = url,
     title = title,
@@ -31,7 +28,6 @@ fun Article.toEntity() = SavedArticleEntity(
     localImagePath = localImagePath
 )
 
-// Перетворення запису з бази назад на статтю
 fun SavedArticleEntity.toArticle() = Article(
     url = url,
     title = title,

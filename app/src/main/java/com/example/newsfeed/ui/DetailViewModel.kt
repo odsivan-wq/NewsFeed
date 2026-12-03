@@ -12,16 +12,13 @@ import com.example.newsfeed.data.TranslationService
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
-// Логіка екрана деталей: збереження, повторне завантаження тексту, переклад
 class DetailViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository = SavedArticlesRepository.get(application)
     private val translator = TranslationService()
 
-    // посилання статей, текст яких зараз завантажується
     val downloading: LiveData<Set<String>> = repository.downloading
 
-    // збережена копія статті (null, якщо не збережена)
     fun observeSaved(url: String): LiveData<Article?> = repository.observeSaved(url)
 
     fun toggleSaved(article: Article, currentlySaved: Boolean) {
@@ -32,9 +29,8 @@ class DetailViewModel(application: Application) : AndroidViewModel(application) 
 
     fun retryDownload(article: Article) = repository.retryDownload(article)
 
-    // вибір мов у списках (зберігаємо, щоб не губився при повороті екрана)
-    var sourceIndex = 0 // англійська
-    var targetIndex = 1 // українська
+    var sourceIndex = 0
+    var targetIndex = 1
 
     private val _translation = MutableLiveData<TranslationState>(TranslationState.Idle)
     val translation: LiveData<TranslationState> = _translation

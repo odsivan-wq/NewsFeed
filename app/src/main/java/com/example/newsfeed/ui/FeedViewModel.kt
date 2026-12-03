@@ -21,16 +21,14 @@ class FeedViewModel(application: Application) : AndroidViewModel(application) {
     private val _state = MutableLiveData<FeedState>()
     val state: LiveData<FeedState> = _state
 
-    // збережені статті з бази (доступні без інтернету)
     val saved: LiveData<List<Article>> = savedRepository.saved
 
-    // вибрана вкладка: 0 — «Збережені», далі категорії (за замовчуванням перша категорія)
     var selectedIndex = 1
 
     private var job: Job? = null
 
     fun load(query: String) {
-        job?.cancel() // скасовуємо попередній запит, якщо він ще йде
+        job?.cancel()
         _state.value = FeedState.Loading
         job = viewModelScope.launch {
             try {

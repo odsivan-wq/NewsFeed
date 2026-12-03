@@ -41,7 +41,6 @@ class ArticleDetailActivity : AppCompatActivity() {
     private lateinit var targetSpinner: Spinner
     private lateinit var translateButton: Button
 
-    // що зараз відомо про статтю: збережена копія (null, якщо не збережена), завантаження, переклад
     private var savedCopy: Article? = null
     private var isDownloading = false
     private var translation: TranslationState = TranslationState.Idle
@@ -57,7 +56,6 @@ class ArticleDetailActivity : AppCompatActivity() {
             insets
         }
 
-        // отримуємо статтю, яку передала стрічка
         val passed = IntentCompat.getSerializableExtra(intent, EXTRA_ARTICLE, Article::class.java)
         if (passed == null) {
             finish()
@@ -85,7 +83,6 @@ class ArticleDetailActivity : AppCompatActivity() {
         saveButton.setOnClickListener { viewModel.toggleSaved(article, savedCopy != null) }
         retryButton.setOnClickListener { viewModel.retryDownload(article) }
 
-        // відкриваємо оригінальну статтю в браузері
         openButton.setOnClickListener {
             try {
                 startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(article.url)))
@@ -94,7 +91,6 @@ class ArticleDetailActivity : AppCompatActivity() {
             }
         }
 
-        // списки вибору мов: назви рідною мовою (English, Українська, Polski, Deutsch...)
         val languages = TranslationLanguages.all
         val languageNames = languages.map { it.nativeName }
         val spinnerAdapter = ArrayAdapter(this, android.R.layout.simple_spinner_item, languageNames)
@@ -106,7 +102,6 @@ class ArticleDetailActivity : AppCompatActivity() {
         sourceSpinner.onItemSelectedListener = onSelected { viewModel.sourceIndex = it }
         targetSpinner.onItemSelectedListener = onSelected { viewModel.targetIndex = it }
 
-        // одна кнопка: «Перекласти» або (коли переклад готовий) «Показати оригінал»
         translateButton.setOnClickListener {
             if (translation is TranslationState.Done) {
                 viewModel.showOriginal()
@@ -120,7 +115,6 @@ class ArticleDetailActivity : AppCompatActivity() {
             }
         }
 
-        // екран сам оновлюється, коли стаття збережена, завантажився текст або готовий переклад
         viewModel.observeSaved(article.url).observe(this) { saved ->
             savedCopy = saved
             render()
@@ -131,7 +125,6 @@ class ArticleDetailActivity : AppCompatActivity() {
         }
         viewModel.translation.observe(this) { state ->
             if (state is TranslationState.Error) {
-                // помилку показуємо коротким повідомленням і повертаємось до оригіналу
                 Toast.makeText(this, state.message, Toast.LENGTH_LONG).show()
                 viewModel.showOriginal()
                 return@observe
@@ -141,7 +134,6 @@ class ArticleDetailActivity : AppCompatActivity() {
         }
     }
 
-    // запам'ятовує вибраний пункт у списку мов
     private fun onSelected(action: (Int) -> Unit) = object : AdapterView.OnItemSelectedListener {
         override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) =
             action(position)
@@ -149,17 +141,14 @@ class ArticleDetailActivity : AppCompatActivity() {
         override fun onNothingSelected(parent: AdapterView<*>?) {}
     }
 
-    // малюємо екран залежно від того, збережена стаття, що завантажилось і чи є переклад
     private fun render() {
         val saved = savedCopy
         val translated = (translation as? TranslationState.Done)?.result
 
-        // заголовок і опис: переклад або оригінал
         titleView.text = translated?.title ?: article.title
         descriptionView.text = (translated?.description ?: article.description)
             .ifBlank { "Опис відсутній." }
 
-        // повний текст: переклад (якщо є) або оригінал із бази
         val shownFullText = translated?.fullText ?: saved?.fullText
 
         saveButton.text =
@@ -191,7 +180,6 @@ class ArticleDetailActivity : AppCompatActivity() {
             }
         }
 
-        // кнопка перекладу
         when (translation) {
             is TranslationState.Working -> {
                 translateButton.text = "Перекладається…"
@@ -208,7 +196,6 @@ class ArticleDetailActivity : AppCompatActivity() {
         }
     }
 
-    // картинка: локальна копія (якщо є), інакше з інтернету; перезавантажуємо лише при зміні джерела
     private fun showImage(saved: Article?) {
         val local = saved?.localImagePath?.let { File(it) }?.takeIf { it.exists() }
         val source: Any? = local ?: article.imageUrl
@@ -227,7 +214,6 @@ class ArticleDetailActivity : AppCompatActivity() {
     companion object {
         private const val EXTRA_ARTICLE = "article"
 
-        // зручний запуск екрана: ArticleDetailActivity.start(context, article)
         fun start(context: Context, article: Article) {
             val intent = Intent(context, ArticleDetailActivity::class.java)
             intent.putExtra(EXTRA_ARTICLE, article)

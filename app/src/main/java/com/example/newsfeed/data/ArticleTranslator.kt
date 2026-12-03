@@ -8,7 +8,6 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-// Мова перекладу: код, назва рідною мовою (для списку) і англійська назва (для запиту до моделі)
 data class TranslationLanguage(
     val code: String,
     val nativeName: String,
@@ -28,15 +27,12 @@ object TranslationLanguages {
     )
 }
 
-// Результат перекладу статті (повного тексту може не бути, якщо стаття не збережена офлайн)
 data class TranslatedText(
     val title: String,
     val description: String,
     val fullText: String?
 )
 
-// Офлайн-переклад на самому телефоні (Google ML Kit): мовна модель завантажується один раз,
-// після цього переклад працює без інтернету
 class ArticleTranslator {
 
     suspend fun translate(
@@ -64,7 +60,6 @@ class ArticleTranslator {
         }
     }
 
-    // довгий текст перекладаємо по абзацах
     private suspend fun translateLong(translator: Translator, text: String): String {
         val parts = ArrayList<String>()
         for (paragraph in text.split("\n\n")) {
@@ -73,7 +68,6 @@ class ArticleTranslator {
         return parts.joinToString("\n\n")
     }
 
-    // завантажує мовну модель, якщо її ще немає на телефоні
     private suspend fun Translator.downloadModel() = suspendCancellableCoroutine<Unit> { cont ->
         downloadModelIfNeeded(DownloadConditions.Builder().build())
             .addOnSuccessListener { cont.resume(Unit) }

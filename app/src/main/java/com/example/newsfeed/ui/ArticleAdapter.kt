@@ -41,7 +41,6 @@ class ArticleAdapter(
         holder.meta.text = "${article.sourceName} • ${article.publishedAt}"
         holder.description.text = article.description
 
-        // для збережених статей беремо картинку з пам'яті телефона, інакше з інтернету
         val localImage = article.localImagePath?.let { File(it) }?.takeIf { it.exists() }
         val imageSource: Any? = localImage ?: article.imageUrl
         if (imageSource != null) {
